@@ -722,18 +722,19 @@ const TEACHER_CODE = '1869';     // opens "For teachers". A teacher can change i
 // Two electrolysis reactions added for the game so that magnesium and calcium can be extracted in the cell, as sodium already is.
 R.push({r:["mgcl2"],q:"cell",p:["Mg","Cl"],e:"MgCl2 → Mg + Cl2",y:"Electrolysis",t:"Electricity pulls the ions apart. This is one of the ways magnesium metal is manufactured.",d:"The salt has to be melted first so its ions can move",added:true},
   {r:["cacl2"],q:"cell",p:["Ca","Cl"],e:"CaCl2 → Ca + Cl2",y:"Electrolysis",t:"Electricity pulls the ions apart, leaving calcium metal.",d:"The salt has to be melted first so its ions can move",added:true});
-const RULES = { startCash:150, startStock:{H:3,O:3,C:3,Cl:2,caco3:2,cuo:2}, process:4, markup:1.8, sellElement:.5, orderBonus:1.5, gradeABonus:1.2,
+// markup sets market prices (about what the materials cost); markup x orderBonus sets what customers pay (about 3 times the cost). Balanced by simulation, Dec 2026.
+const RULES = { startCash:150, startStock:{H:3,O:3,C:3,Cl:2,caco3:2,cuo:2}, process:4, markup:.6, sellElement:.5, orderBonus:4.5, gradeABonus:1.2,
   crate:5, dockCap:6, walk:6, porterWalk:3, sellDrop:.04, sellFloor:.5, recoverPerHour:.02, collectorCost:150, wallCost:5, doorCost:10, upgradeCost:300,
   daySeconds:480, fast:5, vanSpeed:330, deliveryHour:8, deadlineHour:18, maxOrders:2,     // accepted orders at one time before any lab workers are hired. Each lab worker adds one, up to LABW.cap.
   catalysts:{ Fe:20, Ni:40, v2o5:60, Pt:150 },
   bulkShare:.35, quote:{ right:1.25, low:.7, high:.85, tol:.015 },      // bulk orders: how many offers name a mass, what a right, low or high quote does to the pay, and how close counts as right
   cert:{ bonus:1.3, sample:25, std:.1, tol:.02, over:.15 },      // titration: the pay for a right certificate, the sample in cm3, the standard solution in mol/l, how close counts as right, and how far past the end-point is too far      // what the market charges for each catalyst. A catalyst is bought once and is never used up.
-   maxOffers:3, offerFrom:8, offerTo:16, callsPerDay:3, offersPerCall:2, rushBonus:1.3, repAt:[0,2,5,9,14,20] };
+   maxOffers:3, offerFrom:8, offerTo:16, callsPerDay:3, offersPerCall:2, rushBonus:1.3, repAt:[0,2,5,9,14,20], minPay:20 };      // minPay: the least any order pays
 const GRADES = { B:{ yield:.75, pur:.8 }, A:{ yield:.95, pur:1 }, std:{ yield:.9, pur:.9 } };
 const OBJ = {
   bench:{ n:'Bunsen bench', w:2, h:1, cost:120, station:true },
-  furnace:{ n:'Furnace', w:2, h:2, cost:400, rep:1, station:true },
-  cell:{ n:'Electrolysis cell', w:2, h:1, cost:500, rep:2, station:true },
+  furnace:{ n:'Furnace', w:2, h:2, cost:300, rep:1, station:true },
+  cell:{ n:'Electrolysis cell', w:2, h:1, cost:450, rep:2, station:true },
   reactor:{ n:'Reactor vessel', w:2, h:2, cost:800, rep:3, station:true },
   sink:{ n:'Sink', w:1, h:1, cost:60 },
   shelf:{ n:'Shelving', w:2, h:1, cost:40 },
@@ -747,13 +748,13 @@ const OBJ = {
 };
 // Service staff, hired from a notice board. Wages are paid each morning.
 const STAFF = {
-  porter:{ n:'Porter', wage:2, topic:'stores', does:'Carries deliveries from goods in to storage, and packed orders out to the van.' },
-  cleaner:{ n:'Cleaner', wage:2, topic:'leaks', does:'Mops up spills before they become a safety concern.' },
-  manager:{ n:'Office manager', wage:6, topic:'office', at:'pc', does:'Orders the raw materials your accepted orders need, and keeps the books, with a report each morning. Accepting orders stays with you.' }      // at: hired at the computer, not the notice board
+  porter:{ n:'Porter', wage:8, topic:'stores', does:'Carries deliveries from goods in to storage, and packed orders out to the van.' },
+  cleaner:{ n:'Cleaner', wage:8, topic:'leaks', does:'Mops up spills before they become a safety concern.' },
+  manager:{ n:'Office manager', wage:20, topic:'office', at:'pc', does:'Orders the raw materials your accepted orders need, and keeps the books, with a report each morning. Accepting orders stays with you.' }      // at: hired at the computer, not the notice board
 };
 // Lab workers, hired at a computer. wage: pounds a day. max: how many a lab can employ. cap: the most orders that can be accepted at one time.
 // batch: seconds of work for one batch. spoil: the chance that a worker who has not been taught a topic spoils a batch in it (a taught worker: this, times the share of the lesson that was wrong).
-const LABW = { wage:5, max:4, cap:6, batch:8, spoil:.35, specLv:4, tierLv:{ 1:0, 2:3, 3:4, 4:5 } };      // tierLv: the level a lab worker needs, in the recipe's topic, to make a product of each tier. 0: no lesson needed.      // specLv: the level a new lab worker already has in their specialism
+const LABW = { wage:15, max:4, cap:6, batch:8, spoil:.35, specLv:4, tierLv:{ 1:0, 2:3, 3:4, 4:5 } };      // tierLv: the level a lab worker needs, in the recipe's topic, to make a product of each tier. 0: no lesson needed.      // specLv: the level a new lab worker already has in their specialism
 const SPECS = ['bench', 'acids', 'furnace', 'cell', 'reactor'];      // every applicant has one of these as a specialism
 const STAFF_NAMES = ['Ailsa', 'Callum', 'Eilidh', 'Fraser', 'Iona', 'Hamish', 'Mhairi', 'Rory', 'Kirsty', 'Euan', 'Morag', 'Finlay', 'Catriona', 'Angus', 'Isla', 'Ruaridh', 'Shona', 'Gregor', 'Skye', 'Lewis', 'Niamh', 'Struan', 'Fiona', 'Blair'];      // everyone hired is given one of these at random
 const LAB_LOOKS = [['bA', 'h1', '--coat:#f7f8fa;--sh:#1d4fd8;--skin:#e8b890;fill:#7a4a22'], ['bD', 'h4', '--coat:#f7f8fa;--sh:#2a8348;--skin:#b9805a;fill:#1c1410'], ['bC', 'h3', '--coat:#f7f8fa;--sh:#c2570c;--skin:#f0c9a4;fill:#b5532a'], ['bB', 'h2', '--coat:#f7f8fa;--sh:#6a40b8;--skin:#8a5a3c;fill:#2a2a2a']];   // body shape, hair, colours: every lab worker wears a white coat
@@ -761,7 +762,7 @@ const LAB_LOOKS = [['bA', 'h1', '--coat:#f7f8fa;--sh:#1d4fd8;--skin:#e8b890;fill
 const TOPICS = { stores:'Storing chemicals', leaks:'Spills and leaks', bench:'Bench reactions', acids:'Acids and alkalis', furnace:'The furnace and metals', cell:'Electrolysis', reactor:'The reactor and catalysts', office:'Money and numbers' };
 // Levels. Every topic is taught at Level 3 first. days: how long after a lesson taught all right before the next level's lesson opens. raise: pounds a day added to a wage for each level gained.
 // speed: how much faster the work in that topic goes at each level. loss: how much of the equipment's usual loss a lab worker still has at each level.
-const LEVELUP = { days:2, raise:1, speed:{ 3:1, 4:1.25, 5:1.5 }, loss:{ 3:1, 4:.5, 5:0 }, late:.5 };      // late: how much of a wrong answer one put right on the second go still counts as
+const LEVELUP = { days:2, raise:2, speed:{ 3:1, 4:1.25, 5:1.5 }, loss:{ 3:1, 4:.5, 5:0 }, late:.5 };      // late: how much of a wrong answer one put right on the second go still counts as
 // Wellbeing, 0 to 100. Each hour at work it moves by good, or by leak when the person has been near a leak, or by concern when a spill or leak has been left too long.
 // unpaid: a morning with no wages. lesson, chat: a lesson or a chat with a colleague. Below slowAt they work at slow times normal speed. Below leaveAt two mornings running, they leave.
 const WELL = { start:75, good:1.5, leak:-3, concern:-2, unpaid:-25, lesson:5, chat:1, slowAt:40, slow:.8, leaveAt:20 };
@@ -1048,7 +1049,7 @@ function newOffer(){          // a customer asks for something. Nothing is promi
   const qty = 2 + Math.floor(Math.random() * (2 + repLevel())), first = state.seq === 1, rush = !first && Math.random() < .2, days = rush ? 1 : 2 + (Math.random() < .5 ? 1 : 0);
   const bulk = does('mass') && Math.random() < RULES.bulkShare ? bulkFor(id) : null;
   state.offers.push({ n:state.seq++, id, who:rnd(CUSTOMERS), qty, days, rush, bulk, until:state.calls[0],     // a rush order is due the next day and pays more. An offer stays open until the next customer call.
-    pay:Math.max(10, Math.round(qty * COST[id] * RULES.markup * RULES.orderBonus * (rush ? RULES.rushBonus : 1) / 5) * 5) });
+    pay:Math.max(RULES.minPay, Math.round(qty * COST[id] * RULES.markup * RULES.orderBonus * (rush ? RULES.rushBonus : 1) / 5) * 5) });
 }
 // Customers call three times a day, at times chosen at random between 08:00 and 16:00, one in each third of that window.
 // Each call brings new offers, and any offer from the call before that was not accepted makes way for them. There is no penalty for leaving an offer.
@@ -3264,7 +3265,7 @@ function loadTestLab(level){
 $('checkBody').addEventListener('click', e => {
   const b = e.target.closest('button[data-test]'); if (!b) return;
   if (b.dataset.test.startsWith('test')) { const q = b.dataset.test.split(':'); if (q[0] === 'testgo') { testAsk = null; loadTestLab(q[1]); } else { testAsk = q[0] === 'testask' ? q[1] : null; drawCheck(); } return; }
-  if (!state) return; const k = b.dataset.test.split(':'), order = (id, extra) => Object.assign({ n:state.seq++, id, who:rnd(CUSTOMERS), qty:2, pay:Math.max(10, Math.round(2 * COST[id] * RULES.markup * RULES.orderBonus / 5) * 5) }, extra); let msg = '';
+  if (!state) return; const k = b.dataset.test.split(':'), order = (id, extra) => Object.assign({ n:state.seq++, id, who:rnd(CUSTOMERS), qty:2, pay:Math.max(RULES.minPay, Math.round(2 * COST[id] * RULES.markup * RULES.orderBonus / 5) * 5) }, extra); let msg = '';
   if (k[0] === 'level') { state.level = k[1]; msg = 'This lab is now a ' + LEVELS[k[1]] + ' lab.'; }
   else if (k[0] === 'bulk') { const id = $('testBulk').value, bulk = bulkFor(id); if (!bulk) return; state.offers = [order(id, { days:2, rush:false, bulk, until:state.calls[0] })].concat(state.offers).slice(0, RULES.maxOffers); msg = 'A bulk order for ' + lc(S[id].n) + ' is on offer in the lab.'; }
   else if (k[0] === 'acid') { state.orders.push(order(k[1], { due:today() + 2 })); addStock(k[1], 2, 1); msg = 'An order for ' + lc(S[k[1]].n) + ' has been accepted, and the stock is in the stores.'; }
